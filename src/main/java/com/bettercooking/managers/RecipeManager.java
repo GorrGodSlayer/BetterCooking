@@ -17,7 +17,12 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class RecipeManager {
 
@@ -44,7 +49,6 @@ public class RecipeManager {
 
             String displayName = section.getString("display-name", key);
             long needleSpeed = section.getLong("needle-speed", 4);
-            int perfectZone = section.getInt("perfect-zone", 1);
             int goodZone = section.getInt("good-zone", 2);
 
             List<RecipeIngredient> ingredients = new ArrayList<>();
@@ -69,7 +73,7 @@ public class RecipeManager {
                 continue;
             }
 
-            recipes.put(key, new CookingRecipe(key, displayName, ingredients, results, needleSpeed, perfectZone, goodZone));
+            recipes.put(key, new CookingRecipe(key, displayName, ingredients, results, needleSpeed, goodZone));
         }
 
         plugin.getLogger().info("Loaded " + recipes.size() + " cooking recipe(s).");
@@ -96,8 +100,6 @@ public class RecipeManager {
     public int maxBatches(CookingRecipe recipe, ItemStack[] ingredientSlots) {
         return matchBatches(collectProvided(ingredientSlots), recipe);
     }
-
-    // -------------------------------------------------------------------------
 
     private List<ItemStack> collectProvided(ItemStack[] ingredientSlots) {
         List<ItemStack> provided = new ArrayList<>();
@@ -146,8 +148,8 @@ public class RecipeManager {
 
     /**
      * Parses ingredient strings:
-     *   "nexo:<id>:<amount>"   → Nexo item
-     *   "<MATERIAL>:<amount>"  → Vanilla item
+     *   "nexo:<id>:<amount>"   Nexo item
+     *   "<MATERIAL>:<amount>"  vanilla item
      */
     private RecipeIngredient parseIngredient(String raw) {
         String[] parts = raw.split(":");
@@ -159,8 +161,8 @@ public class RecipeManager {
                 int amount = Integer.parseInt(parts[1]);
                 if (amount > 0) return new RecipeIngredient("vanilla", parts[0].toUpperCase(), amount);
             }
-        } catch (NumberFormatException e) {
-            // fall through
+        } catch (NumberFormatException ignored) {
+            // reported below
         }
         plugin.getLogger().warning("Invalid ingredient format (skipping): " + raw);
         return null;
@@ -168,9 +170,9 @@ public class RecipeManager {
 
     /**
      * Parses result strings:
-     *   "nexo:<id>:<amount>"              → Nexo item
-     *   "<MATERIAL>:<amount>"             → Vanilla item
-     *   "<MATERIAL>:<amount>:<Name>"      → Vanilla item with a custom display name (& colour codes)
+     *   "nexo:<id>:<amount>"          Nexo item
+     *   "<MATERIAL>:<amount>"         vanilla item
+     *   "<MATERIAL>:<amount>:<Name>"  vanilla item with a custom display name (& colour codes)
      */
     private RecipeResult parseLegacyResult(String raw) {
         if (raw == null) return null;
@@ -186,8 +188,8 @@ public class RecipeManager {
                 if (amount > 0) return new RecipeResult("vanilla", parts[0].toUpperCase(), amount, displayName,
                         Collections.emptyList(), null, 0, 0);
             }
-        } catch (NumberFormatException e) {
-            // fall through
+        } catch (NumberFormatException ignored) {
+            // reported below
         }
         plugin.getLogger().warning("Invalid result format (skipping): " + raw);
         return null;
@@ -382,5 +384,4 @@ public class RecipeManager {
         }
         loadRecipes();
     }
-
 }

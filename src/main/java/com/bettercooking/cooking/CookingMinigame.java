@@ -49,13 +49,12 @@ public class CookingMinigame extends BukkitRunnable {
 
     @Override
     public void run() {
-        // Cancel if player closed the inventory
         if (!player.isOnline() || player.getOpenInventory().getTopInventory() != inv) {
             finish(false);
             return;
         }
 
-        // Advance needle (bounces between 0 and BAR_SIZE-1)
+        // The needle bounces between 0 and BAR_SIZE - 1
         needlePos += direction;
         if (needlePos >= CookingUI.BAR_SIZE - 1) direction = -1;
         if (needlePos <= 0) direction = 1;
@@ -76,8 +75,6 @@ public class CookingMinigame extends BukkitRunnable {
         deliverOutput(quality);
     }
 
-    // -------------------------------------------------------------------------
-
     private String determineQuality(int pos) {
         int center = CookingUI.BAR_SIZE / 2;
         int distance = Math.abs(pos - center);
@@ -92,7 +89,7 @@ public class CookingMinigame extends BukkitRunnable {
         plugin.getStationManager().removeMinigame(player.getUniqueId());
         CookingUI.setIdleBar(inv);
         if (!deliver) {
-            // Cook was aborted (e.g. inventory closed) — refund the fuel it reserved
+            // Aborted (e.g. inventory closed): refund the fuel reserved for this cook
             plugin.getStationManager().getStation(stationLocation).burns += burnsCost;
         }
     }
@@ -102,7 +99,7 @@ public class CookingMinigame extends BukkitRunnable {
 
         consumeIngredients();
 
-        // Refresh recipe display — leftovers may still form another batch
+        // Leftover ingredients may still match another batch
         CookingRecipe remaining = plugin.getRecipeManager().matchRecipe(CookingUI.getIngredients(inv));
         if (remaining != null) {
             CookingUI.updateRecipeDisplay(inv, remaining);
@@ -112,7 +109,6 @@ public class CookingMinigame extends BukkitRunnable {
             inv.setItem(CookingUI.RECIPE_DISPLAY_SLOT, CookingUI.buildNoRecipeItem());
         }
 
-        // Build and place output items (whole batch)
         if (result != null) {
             ItemStack output = buildItem(result);
             if (output != null) {
@@ -120,7 +116,6 @@ public class CookingMinigame extends BukkitRunnable {
             }
         }
 
-        // Feedback
         switch (quality) {
             case "perfect" -> {
                 player.sendMessage(Component.text(
@@ -142,7 +137,7 @@ public class CookingMinigame extends BukkitRunnable {
 
     /**
      * Consumes one batch worth of each ingredient per cooked batch, leaving any
-     * remainder in the slots (e.g. 5 beef, fuel for 3 → 2 beef stay).
+     * remainder in the slots (e.g. 5 beef with fuel for 3 leaves 2 beef).
      */
     private void consumeIngredients() {
         boolean[] used = new boolean[CookingUI.INGREDIENT_SLOTS.length];
@@ -266,7 +261,7 @@ public class CookingMinigame extends BukkitRunnable {
         player.playSound(player.getLocation(), sound, volume, pitch);
     }
 
-    /** Strips legacy colour codes for Adventure component display. */
+    /** Converts '&' colour codes to the section-sign form. */
     private String colorize(String s) {
         return s.replace("&", "§");
     }

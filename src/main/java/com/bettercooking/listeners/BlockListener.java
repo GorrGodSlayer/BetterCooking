@@ -35,7 +35,6 @@ public class BlockListener implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
 
-        // Don't reopen if the player already has a minigame running
         if (plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) return;
 
         if (!plugin.getStationManager().openStation(player, block.getLocation())) {
@@ -51,7 +50,7 @@ public class BlockListener implements Listener {
         Block block = event.getBlock();
         if (!isStation(block)) return;
 
-        // Someone has the GUI open — breaking now would dupe or void its contents
+        // Breaking a station while its GUI is open would duplicate or void its contents
         if (plugin.getStationManager().isStationOpen(block.getLocation())) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(Component.text(
@@ -66,7 +65,7 @@ public class BlockListener implements Listener {
 
     /**
      * A configured station block only acts as a cooking station while a pressure plate (any
-     * kind) sits on top of it — otherwise it's left alone to behave as its vanilla block
+     * kind) sits on top of it. Otherwise it is left to behave as its vanilla block
      * (e.g. a plain Smoker still smelts normally when nothing is placed on top of it).
      */
     private boolean isStation(Block block) {

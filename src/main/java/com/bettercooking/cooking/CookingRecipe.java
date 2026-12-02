@@ -10,18 +10,15 @@ public class CookingRecipe {
     private final List<RecipeIngredient> ingredients;
     private final Map<String, RecipeResult> results;
     private final long needleSpeed;
-    private final int perfectZone;
     private final int goodZone;
 
     public CookingRecipe(String id, String displayName, List<RecipeIngredient> ingredients,
-                          Map<String, RecipeResult> results, long needleSpeed,
-                          int perfectZone, int goodZone) {
+                          Map<String, RecipeResult> results, long needleSpeed, int goodZone) {
         this.id = id;
         this.displayName = displayName;
         this.ingredients = ingredients;
         this.results = results;
         this.needleSpeed = needleSpeed;
-        this.perfectZone = perfectZone;
         this.goodZone = goodZone;
     }
 
@@ -30,7 +27,6 @@ public class CookingRecipe {
     public List<RecipeIngredient> getIngredients() { return ingredients; }
     public Map<String, RecipeResult> getResults() { return results; }
     public long getNeedleSpeed() { return needleSpeed; }
-    public int getPerfectZone() { return perfectZone; }
     public int getGoodZone() { return goodZone; }
 
     /**

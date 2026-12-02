@@ -19,9 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Captures chat input for the recipe editor's "Set Lore" flow.
- * Kept separate from RecipeEditorListener so registering this one listener doesn't
- * risk taking the click-handling listener down with it — see the note there.
+ * Captures chat input for the recipe editor's "Set Name" and "Set Lore" buttons.
+ * Kept separate from RecipeEditorListener so a failure to register this listener
+ * cannot take the click handling down with it; see the note there.
  */
 public class RecipeEditorChatListener implements Listener {
 
@@ -43,7 +43,7 @@ public class RecipeEditorChatListener implements Listener {
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
         RecipeEditorSession.ChatTarget target = session.getChatTarget();
 
-        // Inventory/item edits must happen on the main thread; chat events fire off it.
+        // Chat events are async; inventory changes must happen on the main thread
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (target == RecipeEditorSession.ChatTarget.NAME) {
                 handleNameInput(player, session, text);

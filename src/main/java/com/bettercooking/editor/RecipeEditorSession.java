@@ -15,9 +15,11 @@ public class RecipeEditorSession {
     /** Per-quality output: the item (carrying name/lore in its own meta) plus an optional eat effect. */
     public static class QualityDraft {
         public ItemStack item;
-        public String effectType; // null = no effect
+        /** Null means no effect. */
+        public String effectType;
         public int effectAmplifier = 0;
-        public int effectDuration = 200; // ticks (10s)
+        /** In ticks. */
+        public int effectDuration = 200;
     }
 
     private final String id;
@@ -51,13 +53,12 @@ public class RecipeEditorSession {
     public QualityDraft getCurrentDraft() { return qualities.get(currentQuality); }
     public String getCurrentQuality() { return currentQuality; }
 
-    public String nextQuality() {
+    public void nextQuality() {
         currentQuality = switch (currentQuality) {
             case "perfect" -> "good";
             case "good" -> "failed";
             default -> "perfect";
         };
-        return currentQuality;
     }
 
     public ChatTarget getChatTarget() { return chatTarget; }

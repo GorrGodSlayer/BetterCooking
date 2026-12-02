@@ -54,7 +54,7 @@ public class RecipeEditorManager {
 
             for (Map.Entry<String, CookingRecipe.RecipeResult> entry : existing.getResults().entrySet()) {
                 RecipeEditorSession.QualityDraft draft = session.getQuality(entry.getKey());
-                if (draft == null) continue; // unknown quality key, ignore
+                if (draft == null) continue;
                 CookingRecipe.RecipeResult result = entry.getValue();
                 draft.item = plugin.getRecipeManager().resultToItem(result);
                 draft.effectType = result.effectType();

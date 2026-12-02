@@ -24,12 +24,11 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Handles clicks/drags in the recipe editor GUI. Deliberately has no dependency on chat events —
- * see RecipeEditorChatListener — so a runtime issue resolving that event class on some server
- * builds can't take down Save/Cancel/etc. registration along with it (Bukkit resolves every
- * @EventHandler method's parameter type via reflection for the whole listener at once).
+ * Handles clicks and drags in the recipe editor GUI. Chat input lives in
+ * RecipeEditorChatListener: Bukkit resolves every handler's event type for a whole
+ * listener at once, so if the chat event class fails to resolve on some server build,
+ * only chat input breaks and Save/Cancel keep working.
  */
-
 public class RecipeEditorListener implements Listener {
 
     private final BetterCooking plugin;
@@ -50,7 +49,7 @@ public class RecipeEditorListener implements Listener {
 
         Inventory inv = event.getInventory();
         int rawSlot = event.getRawSlot();
-        if (rawSlot < 0 || rawSlot >= inv.getSize()) return; // player inventory — allow normal behaviour
+        if (rawSlot < 0 || rawSlot >= inv.getSize()) return;
 
         RecipeEditorSession session = holder.getSession();
 
@@ -90,10 +89,10 @@ public class RecipeEditorListener implements Listener {
             return;
         }
         if (RecipeEditorUI.isIngredientSlot(rawSlot) || rawSlot == RecipeEditorUI.OUTPUT_SLOT) {
-            return; // free placement/removal
+            return;
         }
 
-        event.setCancelled(true); // filler slots
+        event.setCancelled(true);
     }
 
     @EventHandler

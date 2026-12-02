@@ -9,11 +9,15 @@ import com.bettercooking.ui.CookingUI.StationHolder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.*;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -44,7 +48,7 @@ public class InventoryListener implements Listener {
                     + " cursor=" + event.getCursor() + " slotItem=" + event.getCurrentItem());
         }
 
-        // --- Shift-click from player inventory → route to fuel or ingredient slot ---
+        // Shift-click from the player inventory goes to the fuel or an ingredient slot
         if (!isTopInventory && event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
             event.setCancelled(true);
             if (!plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) {
@@ -53,16 +57,15 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        if (!isTopInventory) return; // allow normal player-inventory interactions
+        if (!isTopInventory) return;
 
-        // --- Cook button ---
         if (rawSlot == CookingUI.COOK_BUTTON_SLOT) {
             event.setCancelled(true);
             handleCookButton(player, inv, holder);
             return;
         }
 
-        // --- Output slots: allow taking, block placing ---
+        // Output slots: taking is allowed, placing is not
         if (CookingUI.isOutputSlot(rawSlot)) {
             InventoryAction action = event.getAction();
             if (action == InventoryAction.PLACE_ALL || action == InventoryAction.PLACE_ONE
@@ -79,7 +82,7 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        // --- Fuel slot: only fuel items may be placed ---
+        // Fuel slot accepts fuel items only
         if (rawSlot == CookingUI.FUEL_SLOT) {
             if (plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) {
                 event.setCancelled(true);
@@ -104,8 +107,8 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        // --- Fuel gauge: looks like the fuel slot, so clicking it with fuel on the
-        // cursor deposits into the real fuel slot next to it ---
+        // The gauge sits next to the fuel slot, so clicking it with fuel on the
+        // cursor deposits into the fuel slot
         if (rawSlot == CookingUI.FUEL_GAUGE_SLOT) {
             event.setCancelled(true);
             if (plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) return;
@@ -133,23 +136,21 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        // --- Ingredient slots ---
         if (CookingUI.isIngredientSlot(rawSlot)) {
-            // Lock ingredient changes while minigame is running
             if (plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) {
                 event.setCancelled(true);
                 return;
             }
-            // Refresh recipe display after the click resolves
+            // Re-match after the click has been applied
             scheduleRecipeRefresh(player, inv);
             return;
         }
 
-        // --- All other top-inventory slots (bar, filler) → block ---
+        // Timing bar and filler slots
         event.setCancelled(true);
     }
 
-    /** Runs after every other plugin — reveals externally-cancelled clicks in debug mode. */
+    /** Runs after every other plugin so debug mode can show clicks cancelled elsewhere. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventoryClickMonitor(InventoryClickEvent event) {
         if (!(event.getInventory().getHolder() instanceof StationHolder)) return;
@@ -170,7 +171,7 @@ public class InventoryListener implements Listener {
         Inventory inv = event.getInventory();
 
         for (int slot : event.getRawSlots()) {
-            if (slot >= inv.getSize()) continue; // player inventory — fine
+            if (slot >= inv.getSize()) continue;
             if (slot == CookingUI.FUEL_SLOT && plugin.getStationManager().isFuel(event.getOldCursor())) continue;
             if (!CookingUI.isIngredientSlot(slot)) {
                 event.setCancelled(true);
@@ -178,7 +179,6 @@ public class InventoryListener implements Listener {
             }
         }
 
-        // If drag touched ingredient slots and no minigame is active, refresh recipe
         if (!plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) {
             scheduleRecipeRefresh(player, inv);
         }
@@ -192,13 +192,13 @@ public class InventoryListener implements Listener {
         if (!(event.getInventory().getHolder() instanceof StationHolder holder)) return;
         if (!(event.getPlayer() instanceof Player player)) return;
 
-        // Abort any running minigame (refunds the fuel it reserved)
+        // Aborting refunds the fuel the minigame reserved
         CookingMinigame minigame = plugin.getStationManager().getActiveMinigame(player.getUniqueId());
         if (minigame != null) {
             minigame.abort();
         }
 
-        // Persist ingredient + fuel + output state (stored burns live in StationData already)
+        // Stored burns are already kept in StationData
         StationManager.StationData data = plugin.getStationManager().getStation(holder.getLocation());
         data.ingredients = CookingUI.getIngredients(event.getInventory());
         ItemStack fuel = event.getInventory().getItem(CookingUI.FUEL_SLOT);
@@ -215,13 +215,11 @@ public class InventoryListener implements Listener {
     // Helpers
 
     private void handleCookButton(Player player, Inventory inv, StationHolder holder) {
-        // If minigame is running → register the timing click
         if (plugin.getStationManager().hasActiveMinigame(player.getUniqueId())) {
             plugin.getStationManager().getActiveMinigame(player.getUniqueId()).registerClick();
             return;
         }
 
-        // Otherwise start the minigame if a recipe is matched
         ItemStack[] ingredients = CookingUI.getIngredients(inv);
         CookingRecipe recipe = plugin.getRecipeManager().matchRecipe(ingredients);
         if (recipe == null) {
@@ -231,8 +229,8 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        // Batch cooking: the whole stack cooks at once. Fuel accounting matches a
-        // vanilla furnace — every ingredient item consumed costs 1 unit, and a fuel
+        // The whole stack cooks at once. Fuel accounting matches a vanilla furnace:
+        // every ingredient item consumed costs 1 unit, and a fuel
         // item is only taken from the slot when the stored units run out.
         int maxBatches = plugin.getRecipeManager().maxBatches(recipe, ingredients);
         int costPerBatch = 0;
@@ -323,8 +321,7 @@ public class InventoryListener implements Listener {
 
     private void sendNotFuel(Player player, ItemStack item) {
         StringBuilder accepted = new StringBuilder();
-        org.bukkit.configuration.ConfigurationSection section =
-                plugin.getConfig().getConfigurationSection("fuel.items");
+        ConfigurationSection section = plugin.getConfig().getConfigurationSection("fuel.items");
         if (section != null && !section.getValues(false).isEmpty()) {
             accepted.append(String.join(", ", section.getKeys(false)));
         } else {

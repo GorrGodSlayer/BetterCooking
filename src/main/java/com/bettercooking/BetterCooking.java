@@ -9,6 +9,10 @@ import com.bettercooking.listeners.InventoryListener;
 import com.bettercooking.managers.RecipeEditorManager;
 import com.bettercooking.managers.RecipeManager;
 import com.bettercooking.managers.StationManager;
+import com.bettercooking.ui.CookingUI;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BetterCooking extends JavaPlugin {
@@ -45,11 +49,11 @@ public final class BetterCooking extends JavaPlugin {
         if (stationId.startsWith("nexo:")) {
             if (!isNexoEnabled()) {
                 getLogger().warning("cooking-station.block-id '" + stationId
-                        + "' needs Nexo, but Nexo isn't installed/enabled — no block will open the cooking GUI!");
+                        + "' needs Nexo, but Nexo isn't installed/enabled; no block will open the cooking GUI!");
             }
-        } else if (org.bukkit.Material.matchMaterial(stationId) == null) {
+        } else if (Material.matchMaterial(stationId) == null) {
             getLogger().warning("cooking-station.block-id '" + stationId
-                    + "' is not a valid material — no block will open the cooking GUI!");
+                    + "' is not a valid material; no block will open the cooking GUI!");
         }
 
         var fuels = getConfig().getConfigurationSection("fuel.items");
@@ -61,9 +65,9 @@ public final class BetterCooking extends JavaPlugin {
     @Override
     public void onDisable() {
         // Close open station GUIs so their contents persist through the close handler
-        for (org.bukkit.entity.Player player : getServer().getOnlinePlayers()) {
+        for (Player player : getServer().getOnlinePlayers()) {
             if (player.getOpenInventory().getTopInventory().getHolder()
-                    instanceof com.bettercooking.ui.CookingUI.StationHolder) {
+                    instanceof CookingUI.StationHolder) {
                 player.closeInventory();
             }
         }
@@ -75,7 +79,7 @@ public final class BetterCooking extends JavaPlugin {
     public StationManager getStationManager() { return stationManager; }
     public RecipeEditorManager getRecipeEditorManager() { return recipeEditorManager; }
 
-    /** True only when the Nexo plugin is actually installed and enabled — never assume from config alone. */
+    /** Whether the Nexo plugin is installed and enabled on this server. */
     public boolean isNexoEnabled() {
         return getServer().getPluginManager().isPluginEnabled("Nexo");
     }
@@ -85,7 +89,7 @@ public final class BetterCooking extends JavaPlugin {
      * (e.g. a server build that doesn't match the API this plugin compiled against) logs
      * clearly and doesn't silently take every other listener down with it.
      */
-    private void registerListener(org.bukkit.event.Listener listener) {
+    private void registerListener(Listener listener) {
         try {
             getServer().getPluginManager().registerEvents(listener, this);
         } catch (Throwable t) {

@@ -29,11 +29,10 @@ public class StationManager {
     }
 
     private final BetterCooking plugin;
-    /** Serialized location key → station state */
+    /** Keyed by {@link #locationKey(Location)}. */
     private final Map<String, StationData> stations = new HashMap<>();
-    /** Player UUID → running minigame */
     private final Map<UUID, CookingMinigame> activeMinigames = new HashMap<>();
-    /** Location keys of stations currently open in someone's GUI */
+    /** Location keys of stations currently open in someone's GUI. */
     private final Set<String> openStations = new HashSet<>();
     private File dataFile;
 
@@ -91,7 +90,7 @@ public class StationManager {
 
     /**
      * Opens the station GUI unless another player already has it open (each viewer
-     * would otherwise get an independent copy of the contents — a dupe).
+     * would otherwise get an independent copy of the contents, which duplicates items).
      *
      * @return false if the station is in use by someone else
      */
@@ -136,7 +135,7 @@ public class StationManager {
         if (section != null && !section.getValues(false).isEmpty()) {
             return section.getInt(material.name(), 0);
         }
-        // Config missing or empty fuel list — fall back to furnace-parity defaults
+        // No fuel list configured: use the vanilla furnace values
         return switch (material) {
             case COAL, CHARCOAL -> 8;
             case COAL_BLOCK -> 80;
@@ -167,8 +166,6 @@ public class StationManager {
     public void removeMinigame(UUID playerId) {
         activeMinigames.remove(playerId);
     }
-
-    // -------------------------------------------------------------------------
 
     private String locationKey(Location loc) {
         return loc.getWorld().getName() + "," + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ();

@@ -43,7 +43,6 @@ public class CookingUI {
                 Component.text("Cooking Station", NamedTextColor.DARK_GRAY));
         holder.setInventory(inv);
 
-        // Filler for all slots
         ItemStack filler = createGuiItem(Material.BLACK_STAINED_GLASS_PANE, " ");
         for (int i = 0; i < INVENTORY_SIZE; i++) {
             inv.setItem(i, filler);
@@ -51,7 +50,6 @@ public class CookingUI {
 
         setIdleBar(inv);
 
-        // Restore stored ingredients
         for (int i = 0; i < INGREDIENT_SLOTS.length; i++) {
             ItemStack item = (data.ingredients != null && i < data.ingredients.length) ? data.ingredients[i] : null;
             inv.setItem(INGREDIENT_SLOTS[i], item);
@@ -67,7 +65,6 @@ public class CookingUI {
         inv.setItem(COOK_BUTTON_SLOT, buildCookButton(false));
         inv.setItem(RECIPE_DISPLAY_SLOT, buildNoRecipeItem());
 
-        // Auto-detect recipe if ingredients were restored
         CookingRecipe matched = plugin.getRecipeManager().matchRecipe(getIngredients(inv));
         if (matched != null) {
             updateRecipeDisplay(inv, matched);
@@ -87,9 +84,9 @@ public class CookingUI {
     /**
      * Redraws the timing bar with zone colours and the needle at needlePos.
      * Zone layout (center = index 4):
-     *   distance == 0                       → LIME   (perfect — dead center only)
-     *   distance <= goodZone                → YELLOW (good)
-     *   otherwise                           → RED    (miss)
+     *   distance == 0         LIME   (perfect, centre slot only)
+     *   distance <= goodZone  YELLOW (good)
+     *   otherwise             RED    (miss)
      */
     public static void updateBar(Inventory inv, int needlePos, CookingRecipe recipe) {
         int center = BAR_SIZE / 2;
@@ -155,7 +152,7 @@ public class CookingUI {
         return createGuiItem(Material.BARRIER, "No matching recipe", NamedTextColor.RED);
     }
 
-    /** Fuel gauge: stored fuel in furnace units — 1 unit cooks 1 ingredient item. */
+    /** Fuel gauge showing stored fuel in furnace units (1 unit cooks 1 ingredient item). */
     public static ItemStack buildFuelGauge(int burns) {
         Material mat = burns > 0 ? Material.BLAZE_POWDER : Material.GRAY_DYE;
         ItemStack item = new ItemStack(mat);
@@ -188,8 +185,6 @@ public class CookingUI {
         if (speed <= 5) return Component.text("Medium", NamedTextColor.YELLOW).decoration(TextDecoration.ITALIC, false);
         return Component.text("Easy", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
     }
-
-    // -------------------------------------------------------------------------
 
     public static class StationHolder implements InventoryHolder {
         private final Location location;
