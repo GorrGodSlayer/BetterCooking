@@ -19,7 +19,6 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
-        <!-- Verify this URL matches your Nexo version -->
         <repository>
             <id>nexo</id>
             <url>https://repo.nexomc.com/releases</url>
@@ -33,7 +32,6 @@
             <version>1.21.1-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Verify the Nexo version against your server -->
         <dependency>
             <groupId>com.nexomc</groupId>
             <artifactId>nexo</artifactId>
@@ -69,7 +67,6 @@
                             <Built-By>${project.artifactId}</Built-By>
                         </manifestEntries>
                     </archive>
-                    <finalName>${project.artifactId}-${project.version}</finalName>
                 </configuration>
             </plugin>
         </plugins>

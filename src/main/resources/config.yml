@@ -1,6 +1,6 @@
 # BetterCooking Configuration
 
-# Logs every click in the cooking GUI to the console — enable when troubleshooting
+# Log every click in the cooking GUI to the console, for troubleshooting
 debug: false
 
 cooking-station:

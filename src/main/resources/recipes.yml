@@ -1,19 +1,19 @@
 # BetterCooking Recipes
 #
 # Ingredient format:
-#   nexo:<nexo_item_id>:<amount>       — Nexo custom item
-#   <MATERIAL>:<amount>                — Vanilla Minecraft item (e.g. BEEF:1)
+#   nexo:<nexo_item_id>:<amount>        Nexo custom item
+#   <MATERIAL>:<amount>                 Vanilla Minecraft item (e.g. BEEF:1)
 #
 # Result format (same as ingredients, plus an optional custom name for vanilla items):
-#   <MATERIAL>:<amount>:<Display Name> — Vanilla item renamed with & colour codes
+#   <MATERIAL>:<amount>:<Display Name>  Vanilla item renamed with & colour codes
 #
 # needle-speed: ticks between each needle step. Lower = harder.
 #   2  = very hard
 #   4  = medium
 #   8  = easy
 #
-# perfect-zone: unused — perfect is always the single dead-center slot. Kept
-# here so old recipe files still load; feel free to remove it from your recipes.
+# perfect-zone: ignored. Perfect is always the single centre slot. Older recipe
+# files that still set it load fine.
 #
 # good-zone: slots on each side of the center that count as good.
 #   2 = 2 slots each side (beyond the single perfect center) are good
@@ -31,7 +31,7 @@
 #       name: "&6&lHeavenly Steak"   # optional
 #       lore:                         # optional
 #         - "&7A perfectly cooked steak"
-#       effect:                       # optional — granted when the item is eaten
+#       effect:                       # optional, granted when the item is eaten
 #         type: SPEED                 # e.g. SPEED, STRENGTH, REGENERATION, HASTE
 #         amplifier: 0                # 0 = level I
 #         duration: 200                # ticks (20 = 1 second)
